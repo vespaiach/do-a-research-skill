@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills" / "do-a-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import build_sources  # noqa: E402
 import build_table  # noqa: E402
 import check_citations  # noqa: E402
 import check_notes  # noqa: E402
@@ -31,7 +32,24 @@ X caches responses for 60 seconds by default.
 - Default TTL is 60 s — [X docs: caching](https://x.dev/docs/cache) (accessed 2026-11-30; v3.2) [primary]
 - TTL became configurable in v3.0 — [X changelog](https://x.dev/changelog#v3) (2025-04-02) [primary]
 - Teams report stale reads under load — [Acme blog](https://acme.example/blog/x-cache) (2026-01-10) [secondary];
-  contradicted by [X issue 12](https://github.com/x/x/issues/12) (2026-02-01) [primary]. Chose the issue because it is newer.
+  contradicted by [X issue 12](https://github.com/x/x/issues/12) (2026-02-01) [primary]. The issue is newer.
+
+## Explain it
+
+1. A request misses the cache and goes to the origin — [X docs: caching](https://x.dev/docs/cache/) (accessed 2026-11-30)
+2. The response is stored for the TTL — [X docs: caching](https://x.dev/docs/cache) (accessed 2026-11-30)
+
+## Ran it
+
+1. `x cache stats` on X 3.2, Ubuntu 24.04:
+   ```
+   - hits: 10
+   ## not a heading
+   ```
+
+## Quotes
+
+- "Caching is a trade between speed and truth." — Jane Doe, X maintainer, [X blog](https://x.dev/blog/why) (2025-05-01)
 
 ## Inferences
 
@@ -40,6 +58,10 @@ X caches responses for 60 seconds by default.
 ## Gaps
 
 - No published benchmark of cache hit rates.
+
+## Further reading
+
+- [X caching guide](https://x.dev/guide/cache): the full model with diagrams
 """
 
 
@@ -74,7 +96,8 @@ class TestCheckNotes(unittest.TestCase):
         self.write("cache.md", GOOD_NOTE)
         code, out = run(check_notes.main, ["x", str(self.dir)])
         self.assertEqual(code, 0, out)
-        self.assertIn("3 findings", out)
+        self.assertIn("6 sourced items", out)  # 3 findings, 2 steps, 1 quote; code block ignored
+        self.assertIn("only 3 finding(s)", out)
 
     def test_finding_without_link_fails(self):
         self.write("bad.md", GOOD_NOTE.replace("[X docs: caching](https://x.dev/docs/cache)", "the docs"))
@@ -96,6 +119,24 @@ class TestCheckNotes(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("missing '## Gaps'", out)
         self.assertIn("placeholder", out)
+
+    def test_explain_step_without_source_fails(self):
+        self.write("bad.md", GOOD_NOTE.replace(
+            "2. The response is stored for the TTL — [X docs: caching](https://x.dev/docs/cache) (accessed 2026-11-30)",
+            "2. The response is stored for the TTL"))
+        code, out = run(check_notes.main, ["x", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("Explain it 2 has no http(s) link", out)
+
+    def test_further_reading_needs_link_and_long_quote_warns(self):
+        long_quote = " ".join(["word"] * 35)
+        note = GOOD_NOTE.replace("[X caching guide](https://x.dev/guide/cache): the full model", "X caching guide: the full model")
+        note = note.replace("Caching is a trade between speed and truth.", long_quote)
+        self.write("bad.md", note)
+        code, out = run(check_notes.main, ["x", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("Further reading 1 has no http(s) link", out)
+        self.assertIn("Quote 1 is 35 words", out)
 
     def test_empty_folder_fails(self):
         code, _ = run(check_notes.main, ["x", str(self.dir)])
@@ -201,6 +242,35 @@ class TestBuildTable(unittest.TestCase):
         make_comparison(d)
         with self.assertRaises(SystemExit):
             build_table.build(d, ["nope"])
+
+
+class TestBuildSources(unittest.TestCase):
+    def test_dedupes_orders_and_counts(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "notes").mkdir()
+        (d / "notes" / "cache.md").write_text(GOOD_NOTE, encoding="utf-8")
+        make_comparison(d)
+        write_item(d, "alpha", FULL)
+        text, n = build_sources.build(d)
+        self.assertEqual(text, build_sources.build(d)[0])  # same output every run
+        # docs/cache and docs/cache/ are one source, cited 3 times, primary
+        self.assertEqual(text.count("https://x.dev/docs/cache"), 1)
+        self.assertIn("acme.example/pricing", text)
+        self.assertIn("items/alpha.json", text)
+        rows = [l for l in text.splitlines() if l.startswith("| ") and not l.startswith("| #")]
+        self.assertIn("x.dev/docs/cache", rows[0])  # primary and most cited first
+        self.assertIn("secondary", text)
+        self.assertEqual(n, len(rows))
+        # a second link on the same line keeps its own date and tag
+        issue = next(r for r in rows if "issues/12" in r)
+        self.assertIn("2026-02-01", issue)
+        self.assertIn("primary", issue)
+
+    def test_empty_folder_fails(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "notes").mkdir()
+        code, out = run(build_sources.main, [str(d)])
+        self.assertEqual(code, 1)
 
 
 class TestCheckCitations(unittest.TestCase):

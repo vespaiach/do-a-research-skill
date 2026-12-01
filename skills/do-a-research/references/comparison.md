@@ -84,6 +84,6 @@ Empty strings, empty lists and placeholder text such as `unknown`, `N/A`, `TBD` 
 ## What the scripts do
 
 - `validate_items.py <folder>` checks every item in `fields.json`: the file exists, every field is present, filled fields have a source and a date, and missing ones have a gap. It fails (exit 1) on any problem, including an item with no file. `--item <slug>` checks one item.
-- `build_table.py <folder> --columns a,b,c` writes `table.md`: a summary table with the chosen columns, then each item's fields grouped by category, every value linked to its source, low confidence and conflicts marked, and gaps listed as "Not found". It is the same every time it runs, so the writer can trust it.
+- `build_table.py <folder> --columns a,b,c` writes `table.md`: a summary table with the chosen columns, then each item's fields grouped by category, every value linked to its source, low confidence and conflicts marked, and gaps listed as "Not found". It is the same every time it runs, so it can be trusted as it is.
 
-The writer then writes the verdict and the trade-offs on top of `table.md`. The table is evidence; the comparison is the writing around it.
+The compiler puts the summary table in `pack.md`. Whoever writes the article later writes the verdict and the trade-offs around it.

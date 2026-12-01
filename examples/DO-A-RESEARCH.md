@@ -4,39 +4,17 @@ The do-a-research skill reads this file from the project root. Every line is opt
 
 ## Folders
 
-- Research notes: `content/research/<slug>/` (keep them in the repo as the article's evidence)
-- Articles: `content/posts/<slug>/index.md`
+- Research packs: `content/research/<slug>/` (keep them in the repo as the article's evidence)
 
-## Writing kit
+## The site's own posts
 
-Read these before writing an article, and follow them over the skill's defaults:
+- Posts live in `content/posts/<slug>/index.md`. Look there for posts on the same or related topics.
+- Link related posts as `/articles/<slug>/`, and courses as `/courses/<slug>/`.
 
-- `content/docs/site-brief.md`: who the reader is, length targets
-- `content/docs/style-guide.md`: voice and the draft checklist
-- `content/docs/content-templates.md`: formats and their templates
+## Reader
 
-Stop and tell the user if one is missing.
+Read the "Reader" section of `content/docs/site-brief.md`. In short: a developer who can code but may be new to the topic. Collect the basics they need first, not only the advanced material.
 
-## Front matter
+## When an article is written from the pack
 
-```yaml
----
-title: "<chosen title>"
-type: article
-tags: [<one existing tag>]
-created_at: <today>
-updated_at: <today>
-status: draft
-excerpt: "<meta description, under 155 characters>"
----
-```
-
-Pick the tag from the existing ones (`grep -h '^tags:' content/posts/*/index.md`). Ask before creating a new tag.
-
-## Internal links
-
-Link related posts as `/articles/<slug>/`, and courses as `/courses/<slug>/`.
-
-## Check command
-
-From `content/`: `python3 tools/scripts/publish.py --dry-run posts/<slug>`. If it fails on a missing module, say so and skip it.
+Use the project's `write-it` skill. Then, from `content/`, run `python3 tools/scripts/publish.py --dry-run posts/<slug>`.

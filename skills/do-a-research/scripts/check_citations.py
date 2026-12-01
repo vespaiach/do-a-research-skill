@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Check a draft's links against the research that backs it.
+"""Check an article's links against the research pack it was written from.
 
-    python3 check_citations.py research/<slug>/draft.md research/<slug>
+The skill itself writes no article. Run this after one is written from the
+pack, by a person or a writing skill:
+
     python3 check_citations.py content/posts/my-post/index.md research/my-post
 
 Errors (exit 1):
-  - the draft links an http(s) URL that appears in no note, item file,
-    table or brief in the research folder (a source nobody recorded)
-  - the draft has no http(s) links at all
+  - the article links an http(s) URL that appears in no note, item file,
+    table, pack or brief in the research folder (a source nobody recorded)
+  - the article has no http(s) links at all
 Reported, not errors:
-  - [VERIFY: ...] and [NEEDS: ...] markers left in the draft
+  - [VERIFY: ...] and [NEEDS: ...] markers left in the article
   - paragraphs that contain a number but no link (possible unsourced figures)
 
-Links to the site's own pages (relative links) are ignored. plan.md and
-check.md are not counted as sources.
+Links to the site's own pages (relative links) are ignored. plan.md is not
+counted as a source.
 """
 import re
 import sys
@@ -21,7 +23,7 @@ from pathlib import Path
 
 URL = re.compile(r"https?://[^\s)\]>\"'`]+")
 MARKER = re.compile(r"\[(VERIFY|NEEDS):\s*([^\]]*)\]")
-SKIP_SOURCES = {"plan.md", "check.md"}
+SKIP_SOURCES = {"plan.md"}
 
 
 def norm(url):
@@ -57,7 +59,7 @@ def main(argv):
         return 2
     draft, folder = Path(argv[1]), Path(argv[2])
     if not draft.is_file():
-        print(f"[ERROR] draft not found: {draft}")
+        print(f"[ERROR] article not found: {draft}")
         return 1
     if not folder.is_dir():
         print(f"[ERROR] research folder not found: {folder}")
@@ -83,7 +85,7 @@ def main(argv):
     print(f"[{'PASS' if ok else 'FAIL'}] {draft}")
     print(f"   {len(cited)} distinct sources cited · {len(known)} sources in research")
     if not cited:
-        print("   error: the draft cites no sources")
+        print("   error: the article cites no sources")
     for u in unknown:
         print(f"   error: not in the research: {u}")
     for kind, what in markers:

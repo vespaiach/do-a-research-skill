@@ -8,11 +8,14 @@ Errors (exit 1):
   - no "# " title, or no "Researched: YYYY-MM-DD" line
   - a missing "## Takeaway", "## Findings" or "## Gaps" section, or an empty Takeaway
   - no findings at all
-  - a finding with no http(s) link, or with no date in parentheses
-    (YYYY, YYYY-MM, YYYY-MM-DD, or "accessed YYYY-MM-DD")
+  - a line in Findings, Explain it, Examples, Misconceptions or Quotes with no
+    http(s) link, or with no date in parentheses (YYYY, YYYY-MM, YYYY-MM-DD or
+    "accessed YYYY-MM-DD"; a date inside a URL doesn't count)
+  - a line in Further reading with no link
   - template placeholders left in the file, such as "{Source title}"
-Warnings (exit 0): no [primary]/[secondary] tag on a finding, no [primary]
-finding in the file, fewer than 3 findings, no "## Inferences" section.
+Warnings (exit 0): a finding, example or misconception with no
+[primary]/[secondary] tag; no [primary] finding in the file; fewer than 5
+findings; a quote longer than 30 words; [unverified] findings.
 """
 import re
 import sys
@@ -22,22 +25,29 @@ LINK = re.compile(r"\[[^\]]+\]\((https?://[^)\s]+)\)")
 PAREN = re.compile(r"\(([^()]*)\)")
 YEAR = re.compile(r"\b(?:19|20)\d{2}(?:-\d{2}(?:-\d{2})?)?\b")
 RESEARCHED = re.compile(r"^Researched:\s*\d{4}-\d{2}-\d{2}\s*$", re.M | re.I)
-PLACEHOLDER = re.compile(r"\{(?:Source|Fact|Claim|Sub-question|URL|YYYY|One or two|What)[^}]*\}")
+PLACEHOLDER = re.compile(r"\{(?:Source|Fact|Claim|Sub-question|URL|YYYY|One |Two or three|What |First step|Next step|A real case|belief|one short)[^}]*\}")
 TAG = re.compile(r"\[(primary|secondary)\]", re.I)
+QUOTE = re.compile(r"[\"“]([^\"”]+)[\"”]")
+
 REQUIRED = ("takeaway", "findings", "gaps")
+NEEDS_LINK_AND_DATE = ("findings", "explain it", "examples", "misconceptions", "quotes")
+NEEDS_TAG = ("findings", "examples", "misconceptions")
+MIN_FINDINGS = 5
 
 
-def has_date(finding):
+def has_date(line):
     """True if a (...) group outside the links holds a year or date."""
-    plain = LINK.sub("", finding)
+    plain = LINK.sub("", line)
     return any(YEAR.search(g) for g in PAREN.findall(plain))
 
 
 def sections(text):
-    """Map lower-cased '## ' headings to their body text."""
-    out, current, buf = {}, None, []
+    """Map lower-cased '## ' headings to their body text, ignoring fenced code."""
+    out, current, buf, fenced = {}, None, [], False
     for line in text.splitlines():
-        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        m = None if fenced else re.match(r"^##\s+(.+?)\s*$", line)
         if m:
             if current is not None:
                 out[current] = "\n".join(buf).strip()
@@ -50,14 +60,24 @@ def sections(text):
 
 
 def bullets(body):
-    """Bullet items, with indented continuation lines joined on."""
-    items = []
+    """Bulleted or numbered items, with indented continuation lines joined on.
+    Lines inside fenced code blocks are skipped."""
+    items, fenced = [], False
     for line in body.splitlines():
-        if re.match(r"^\s{0,1}[-*]\s+", line):
-            items.append(re.sub(r"^\s*[-*]\s+", "", line).strip())
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        if re.match(r"^\s?(?:[-*]|\d+[.)])\s+", line):
+            items.append(re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", line).strip())
         elif items and line.startswith(("  ", "\t")) and line.strip():
             items[-1] += " " + line.strip()
     return items
+
+
+def short(text, n=70):
+    return text if len(text) <= n else text[:n] + "..."
 
 
 def check_file(path: Path):
@@ -67,40 +87,57 @@ def check_file(path: Path):
         errors.append("no '# ' title")
     if not RESEARCHED.search(text):
         errors.append("no 'Researched: YYYY-MM-DD' line")
-    if PLACEHOLDER.search(text):
-        errors.append("template placeholder left in file: " + PLACEHOLDER.search(text).group(0))
+    m = PLACEHOLDER.search(text)
+    if m:
+        errors.append("template placeholder left in file: " + m.group(0))
 
     secs = sections(text)
     for name in REQUIRED:
         if name not in secs:
             errors.append(f"missing '## {name.capitalize()}' section")
-    if "inferences" not in secs:
-        warnings.append("no '## Inferences' section")
     if "takeaway" in secs and not secs["takeaway"]:
         errors.append("Takeaway is empty")
 
-    findings = bullets(secs.get("findings", ""))
-    if "findings" in secs and not findings:
+    counts = {}
+    primary = unverified = 0
+    for name in NEEDS_LINK_AND_DATE:
+        items = bullets(secs.get(name, ""))
+        counts[name] = len(items)
+        label = name.capitalize()
+        for i, item in enumerate(items, 1):
+            if not LINK.search(item):
+                errors.append(f"{label} {i} has no http(s) link: {short(item)}")
+            if not has_date(item):
+                errors.append(f"{label} {i} has no date in parentheses: {short(item)}")
+            tags = [t.lower() for t in TAG.findall(item)]
+            if name in NEEDS_TAG and not tags:
+                warnings.append(f"{label} {i} has no [primary]/[secondary] tag")
+            if name == "findings" and "primary" in tags:
+                primary += 1
+            if "[unverified]" in item.lower():
+                unverified += 1
+            if name == "quotes":
+                for q in QUOTE.findall(item):
+                    if len(q.split()) > 30:
+                        warnings.append(f"Quote {i} is {len(q.split())} words; keep quotes to one short sentence")
+
+    for i, item in enumerate(bullets(secs.get("further reading", "")), 1):
+        if not LINK.search(item):
+            errors.append(f"Further reading {i} has no http(s) link: {short(item)}")
+
+    findings = counts.get("findings", 0)
+    if "findings" in secs and findings == 0:
         errors.append("no findings")
-    primary = 0
-    for i, f in enumerate(findings, 1):
-        short = (f[:70] + "...") if len(f) > 70 else f
-        if not LINK.search(f):
-            errors.append(f"finding {i} has no http(s) link: {short}")
-        if not has_date(f):
-            errors.append(f"finding {i} has no date in parentheses: {short}")
-        tags = TAG.findall(f)
-        if not tags:
-            warnings.append(f"finding {i} has no [primary]/[secondary] tag")
-        if any(t.lower() == "primary" for t in tags):
-            primary += 1
     if findings and primary == 0:
         warnings.append("no [primary] finding")
-    if 0 < len(findings) < 3:
-        warnings.append(f"only {len(findings)} finding(s)")
+    if 0 < findings < MIN_FINDINGS:
+        warnings.append(f"only {findings} finding(s); collect more")
+    if unverified:
+        warnings.append(f"{unverified} item(s) marked [unverified]")
 
     gaps = [g for g in bullets(secs.get("gaps", "")) if g.lower().rstrip(".") != "none"]
-    return errors, warnings, len(findings), len(gaps)
+    collected = sum(counts.values())
+    return errors, warnings, collected, len(gaps)
 
 
 def collect(args):
@@ -127,20 +164,18 @@ def main(argv):
     if not files:
         print("[ERROR] no .md notes found")
         return 1
-    failed = 0
-    total_findings = total_gaps = 0
+    failed = total_items = total_gaps = 0
     for f in files:
         errors, warnings, n, g = check_file(f)
-        total_findings += n
+        total_items += n
         total_gaps += g
-        status = "FAIL" if errors else "PASS"
         failed += bool(errors)
-        print(f"[{status}] {f.name}: {n} findings, {g} gaps")
+        print(f"[{'FAIL' if errors else 'PASS'}] {f.name}: {n} sourced items, {g} gaps")
         for e in errors:
             print(f"   error: {e}")
         for w in warnings:
             print(f"   warn:  {w}")
-    print(f"\n{len(files) - failed}/{len(files)} files pass · {total_findings} findings · {total_gaps} gaps")
+    print(f"\n{len(files) - failed}/{len(files)} files pass · {total_items} sourced items · {total_gaps} gaps")
     return 1 if failed else 0
 
 
