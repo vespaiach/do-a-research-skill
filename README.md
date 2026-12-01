@@ -56,12 +56,22 @@ researches/<slug>/
 
 ### Claude Code (plain skill)
 
+Clone the repo once, then link the skill folder into your skills folder. Use `git pull` in the clone to update; the link always points at the latest version.
+
 ```bash
-git clone https://github.com/vespaiach/do-a-research-skill
-cp -r do-a-research-skill/skills/do-a-research ~/.claude/skills/
+git clone https://github.com/vespaiach/do-a-research-skill ~/do-a-research-skill
+mkdir -p ~/.claude/skills
+ln -s ~/do-a-research-skill/skills/do-a-research ~/.claude/skills/do-a-research
 ```
 
-To use it in one project only, copy it to `.claude/skills/` in that project instead.
+To use it in one project only, link it into that project instead:
+
+```bash
+mkdir -p .claude/skills
+ln -s ~/do-a-research-skill/skills/do-a-research .claude/skills/do-a-research
+```
+
+Keep the clone where it is: moving or deleting it breaks the link.
 
 ### Claude apps
 
@@ -69,7 +79,7 @@ Zip the `skills/do-a-research` folder and upload it as a custom skill in Claude'
 
 ### Other agents
 
-Copy `skills/do-a-research` into your agent's skills folder. The skill uses parallel sub-agents when the agent has them. Without them, it does each part itself, one after another, with the same rules.
+Link `skills/do-a-research` from your clone into your agent's skills folder, the same way: `ln -s ~/do-a-research-skill/skills/do-a-research <skills folder>/do-a-research`. The skill uses parallel sub-agents when the agent has them. Without them, it does each part itself, one after another, with the same rules.
 
 The scripts need Python 3.10 or later and nothing else.
 
