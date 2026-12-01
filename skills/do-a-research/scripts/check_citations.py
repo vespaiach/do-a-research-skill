@@ -4,7 +4,7 @@
 The skill itself writes no article. Run this after one is written from the
 pack, by a person or a writing skill:
 
-    python3 check_citations.py content/posts/my-post/index.md research/my-post
+    python3 check_citations.py content/posts/my-post/index.md researches/my-post
 
 Errors (exit 1):
   - the article links an http(s) URL that appears in no note, item file,

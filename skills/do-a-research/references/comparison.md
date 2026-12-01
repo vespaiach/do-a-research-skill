@@ -1,6 +1,6 @@
 # Comparison files
 
-A comparison collects the same fields for every item. Three kinds of files hold it, all in `research/<slug>/`.
+A comparison collects the same fields for every item. Three kinds of files hold it, all in `researches/<slug>/`.
 
 ## fields.json: what to collect
 

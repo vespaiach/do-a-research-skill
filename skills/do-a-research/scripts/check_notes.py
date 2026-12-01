@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check research notes against the format in references/researcher.md.
 
-    python3 check_notes.py research/<slug>/notes            # a folder of .md notes
-    python3 check_notes.py research/<slug>/notes/pricing.md  # one or more files
+    python3 check_notes.py researches/<slug>/notes            # a folder of .md notes
+    python3 check_notes.py researches/<slug>/notes/pricing.md  # one or more files
 
 Errors (exit 1):
   - no "# " title, or no "Researched: YYYY-MM-DD" line

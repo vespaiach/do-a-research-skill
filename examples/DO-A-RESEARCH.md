@@ -4,7 +4,7 @@ The do-a-research skill reads this file from the project root. Every line is opt
 
 ## Folders
 
-- Research packs: `content/research/<slug>/` (keep them in the repo as the article's evidence)
+- Research packs: `content/researches/<slug>/` (keep them in the repo as the article's evidence)
 
 ## The site's own posts
 

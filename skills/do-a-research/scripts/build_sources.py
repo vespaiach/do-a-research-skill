@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """List every source in a research folder, and where each one is cited.
 
-    python3 build_sources.py research/<slug>             # writes research/<slug>/sources.md
-    python3 build_sources.py research/<slug> --out x.md
+    python3 build_sources.py researches/<slug>             # writes researches/<slug>/sources.md
+    python3 build_sources.py researches/<slug> --out x.md
 
 Reads notes/*.md and items/*.json. Each source appears once (URLs are compared
 without #fragments, trailing slashes or case), with its title, the dates

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build table.md from fields.json and items/*.json (see references/comparison.md).
 
-    python3 build_table.py research/<slug> --columns individual_price,first_release,company
+    python3 build_table.py researches/<slug> --columns individual_price,first_release,company
 
-Writes research/<slug>/table.md (or --out): a summary table with the chosen
+Writes researches/<slug>/table.md (or --out): a summary table with the chosen
 columns, then every item's fields by category. Every value links to its
 source; low confidence and recorded conflicts are marked; gaps show as
 "Not found". The output depends only on the input files, so running it twice

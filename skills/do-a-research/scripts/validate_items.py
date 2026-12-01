@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check comparison item files against fields.json (see references/comparison.md).
 
-    python3 validate_items.py research/<slug>                 # every item
-    python3 validate_items.py research/<slug> --item cursor   # one item
+    python3 validate_items.py researches/<slug>                 # every item
+    python3 validate_items.py researches/<slug> --item cursor   # one item
 
 The folder holds fields.json and items/<slug>.json. Exit 1 if anything is
 wrong, including an item listed in fields.json that has no file, so a

@@ -13,10 +13,10 @@ You coordinate. Researchers search and read; a verifier re-checks the hard facts
 
 ## Files
 
-Everything lives in `research/<slug>/` under the current project, unless the project settings (step 1) say otherwise:
+Everything lives in `researches/<slug>/` under the current project, unless the project settings (step 1) say otherwise:
 
 ```
-research/<slug>/
+researches/<slug>/
   brief.md          # step 1
   plan.md           # step 2
   notes/<part>.md   # step 3, one file per sub-question
@@ -44,7 +44,7 @@ Mark every line you filled in yourself with `(assumed)`. Ask a question only whe
 
 Then look around, without asking:
 
-- **Earlier research**: if `research/<slug>/` exists, you are resuming or extending it. Keep what passes the checks; collect only what is missing.
+- **Earlier research**: if `researches/<slug>/` exists, you are resuming or extending it. Keep what passes the checks; collect only what is missing.
 - **Project settings**: if the project has `DO-A-RESEARCH.md` at its root, or a "Research" section in `CLAUDE.md` or `AGENTS.md`, follow it. It can set folders, where the site's own posts live, and who the reader is.
 - **The site's own pages**: if the settings name a posts folder, find posts on the same or related topics. They go in the pack as possible internal links, and as a warning if one already covers the topic.
 
@@ -99,8 +99,8 @@ First read {absolute path of this skill}/references/researcher.md and follow it.
 
 Run the checks:
 
-- Notes: `scripts/check_notes.py research/<slug>/notes`
-- Items: `scripts/validate_items.py research/<slug>`, when there are items
+- Notes: `scripts/check_notes.py researches/<slug>/notes`
+- Items: `scripts/validate_items.py researches/<slug>`, when there are items
 
 A part that fails gets one rerun of its researcher, with the script's output added to the prompt. Then look at the gaps and at what the plan promised: if something an article would need is missing (no worked example, no current version, one side of a debate), run **one** extra round for it. After that round, move on with what you have.
 
@@ -117,8 +117,8 @@ Run `check_notes.py` again.
 
 ## Step 6: Build the pack
 
-1. `scripts/build_sources.py research/<slug>` writes `sources.md`, every source with where it is cited.
-2. When there are items: `scripts/build_table.py research/<slug> --columns <3 to 5 key fields>` writes `table.md`.
+1. `scripts/build_sources.py researches/<slug>` writes `sources.md`, every source with where it is cited.
+2. When there are items: `scripts/build_table.py researches/<slug> --columns <3 to 5 key fields>` writes `table.md`.
 3. Start one compiler agent. Give it the brief, the research folder, the site's related pages from step 1, the absolute path of `pack.md`, and tell it to first read `{absolute path of this skill}/references/compiler.md`. It organises what was found. It writes no article prose.
 
 ## Step 7: Deliver
@@ -130,7 +130,7 @@ In chat, give in a few lines:
 - the possible angles from the pack;
 - the biggest gaps, and any related post on the site that already covers the topic.
 
-Stop there. If the user then asks for the article, write it as they want it, with their writing skill if they have one (such as `write-it`), using `pack.md` and the notes as the only sources. Afterwards, `scripts/check_citations.py <article> research/<slug>` confirms that every link in the article comes from the research.
+Stop there. If the user then asks for the article, write it as they want it, with their writing skill if they have one (such as `write-it`), using `pack.md` and the notes as the only sources. Afterwards, `scripts/check_citations.py <article> researches/<slug>` confirms that every link in the article comes from the research.
 
 ## Rules that hold throughout
 

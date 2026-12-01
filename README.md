@@ -33,10 +33,10 @@ brief ─► plan ─(you approve)─► researchers in parallel ─► notes ch
 6. **Build the pack**: `sources.md` lists every source and where it's cited. A compiler then organises everything into `pack.md`: facts, steps, timeline, numbers, trade-offs, cases, misconceptions, quotes, possible angles, gaps and further reading. It contains no article prose.
 7. **Deliver**: the paths and the counts, then it stops. When you ask for the article, it's written your way from the pack. `check_citations.py` then confirms every link in the article came from the research.
 
-Everything is saved in `research/<slug>/`. If a session stops halfway, ask again and it resumes: parts that already pass the checks are skipped.
+Everything is saved in `researches/<slug>/`. If a session stops halfway, ask again and it resumes: parts that already pass the checks are skipped.
 
 ```
-research/<slug>/
+researches/<slug>/
   brief.md  plan.md
   notes/*.md          # one per sub-question
   verify.md           # what was re-checked
