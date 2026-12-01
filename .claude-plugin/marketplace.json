@@ -1,0 +1,15 @@
+{
+  "name": "do-a-research-skill",
+  "description": "The do-a-research skill: sourced research reports, comparisons and articles",
+  "owner": {
+    "name": "vespaiach",
+    "url": "https://github.com/vespaiach"
+  },
+  "plugins": [
+    {
+      "name": "do-a-research",
+      "source": "./",
+      "description": "Research a topic from primary sources with parallel researchers, then write a fact-checked report, comparison table or article."
+    }
+  ]
+}
