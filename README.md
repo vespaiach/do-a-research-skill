@@ -56,22 +56,26 @@ researches/<slug>/
 
 ### Claude Code (plain skill)
 
-Clone the repo once, then link the skill folder into your skills folder. Use `git pull` in the clone to update; the link always points at the latest version.
+Clone the repo anywhere, then run the install script from the clone. It links the skill folder into `~/.claude/skills/`, so `git pull` in the clone updates the skill.
 
 ```bash
-git clone https://github.com/vespaiach/do-a-research-skill ~/do-a-research-skill
-mkdir -p ~/.claude/skills
-ln -s ~/do-a-research-skill/skills/do-a-research ~/.claude/skills/do-a-research
+git clone https://github.com/vespaiach/do-a-research-skill
+cd do-a-research-skill
+./install.sh
 ```
 
-To use it in one project only, link it into that project instead:
+To use it in one project only, give that project's skills folder:
 
 ```bash
-mkdir -p .claude/skills
-ln -s ~/do-a-research-skill/skills/do-a-research .claude/skills/do-a-research
+./install.sh /path/to/your-project/.claude/skills
 ```
 
-Keep the clone where it is: moving or deleting it breaks the link.
+Then start a new Claude Code session, or run `/reload-skills` in an open one.
+
+- The script replaces an old or broken link. If an earlier copy (a real folder) is in the way, it stops; move or delete that folder and run it again.
+- If you move the clone, run `./install.sh` again from its new place.
+- To check the link: `ls ~/.claude/skills/do-a-research/SKILL.md` should print the path.
+- `~/.claude/skills` is for Claude Code only. For the Claude desktop and web apps, see below.
 
 ### Claude apps
 
@@ -79,7 +83,7 @@ Zip the `skills/do-a-research` folder and upload it as a custom skill in Claude'
 
 ### Other agents
 
-Link `skills/do-a-research` from your clone into your agent's skills folder, the same way: `ln -s ~/do-a-research-skill/skills/do-a-research <skills folder>/do-a-research`. The skill uses parallel sub-agents when the agent has them. Without them, it does each part itself, one after another, with the same rules.
+Run `./install.sh <your agent's skills folder>` from the clone. The skill uses parallel sub-agents when the agent has them. Without them, it does each part itself, one after another, with the same rules.
 
 The scripts need Python 3.10 or later and nothing else.
 

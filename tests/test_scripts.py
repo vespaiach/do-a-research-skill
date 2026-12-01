@@ -310,6 +310,30 @@ class TestCheckCitations(unittest.TestCase):
         self.assertIn("number with no link", out)
 
 
+class TestInstallScript(unittest.TestCase):
+    def run_install(self, target):
+        import subprocess
+        return subprocess.run(["bash", str(ROOT / "install.sh"), str(target)], capture_output=True, text=True)
+
+    def test_links_and_replaces_broken_link(self):
+        d = Path(tempfile.mkdtemp()) / "skills"
+        self.assertEqual(self.run_install(d).returncode, 0)
+        link = d / "do-a-research"
+        self.assertTrue(link.is_symlink())
+        self.assertTrue((link / "SKILL.md").is_file())
+        link.unlink()
+        link.symlink_to("/nonexistent/do-a-research")
+        self.assertEqual(self.run_install(d).returncode, 0)
+        self.assertTrue((link / "SKILL.md").is_file())
+
+    def test_refuses_to_replace_a_real_folder(self):
+        d = Path(tempfile.mkdtemp()) / "skills"
+        (d / "do-a-research").mkdir(parents=True)
+        r = self.run_install(d)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("is not a link", r.stderr)
+
+
 class TestSkillFiles(unittest.TestCase):
     def test_frontmatter(self):
         for skill_md in ROOT.glob("skills/*/SKILL.md"):
