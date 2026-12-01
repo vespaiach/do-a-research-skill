@@ -35,7 +35,7 @@ research/<slug>/
   check.md          # step 7
 ```
 
-Scripts are in this skill's `scripts/` folder and need only Python 3.8+. Run them with `python3 <this skill's folder>/scripts/<name>.py`.
+Scripts are in this skill's `scripts/` folder and need only Python 3.10+. Run them with `python3 <this skill's folder>/scripts/<name>.py`.
 
 ## Step 1: Brief
 

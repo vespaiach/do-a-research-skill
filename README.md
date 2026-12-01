@@ -53,7 +53,7 @@ Zip the `skills/do-a-research` folder and upload it as a custom skill in Claude'
 
 Copy `skills/do-a-research` into your agent's skills folder. The skill uses parallel sub-agents when the agent has them. Without them, it does each part itself, one after another, with the same rules.
 
-The scripts need Python 3.8 or later and nothing else.
+The scripts need Python 3.10 or later and nothing else.
 
 ## Use
 
