@@ -91,16 +91,6 @@ research Cursor, GitHub Copilot, Claude Code and Windsurf for a comparison artic
 collect sources for a tutorial on setting up Postgres logical replication
 ```
 
-## Settings for your project (optional)
-
-Put a `DO-A-RESEARCH.md` file at your project root, or a "Research" section in `CLAUDE.md` or `AGENTS.md`. It tells the skill:
-
-- where research folders go;
-- where your site's posts live, so related posts appear in the pack as internal links or as overlap warnings;
-- who your reader is.
-
-[`examples/DO-A-RESEARCH.md`](examples/DO-A-RESEARCH.md) shows one.
-
 ## Scripts
 
 All of them are in `skills/do-a-research/scripts/`:
