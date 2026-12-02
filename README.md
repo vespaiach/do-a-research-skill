@@ -1,11 +1,12 @@
 # do-a-research
 
-An agent skill that collects everything worth knowing about a topic, from primary sources, checks it, and hands you a **research pack** to write an article from.
+An agent skill that collects everything worth knowing about a topic, from primary sources, checks it, and hands you a **research pack** wide and deep enough to write an article, build a course with many modules, or be taught the topic in chat.
 
-It doesn't write the article. Voice, tone, structure and style are yours, so you write it yourself or with your own writing skill. The pack gives that writer sourced material to pick from:
+It doesn't write the article or the course. Voice, tone, structure and style are yours, so you write it yourself or with your own writing skill. The pack gives that writer sourced material to pick from:
 
-- facts and numbers, with their conditions;
+- the concepts in teaching order, each with what it needs first;
 - how it works, step by step;
+- costs and limits, with their conditions;
 - a timeline of versions and changes;
 - alternatives and trade-offs;
 - real cases and worked examples;
@@ -25,13 +26,13 @@ brief ─► plan ─(you approve)─► researchers in parallel ─► notes ch
         deliver ◄─ pack.md + sources.md ◄─ compiler ◄─ verifier re-opens sources
 ```
 
-1. **Brief**: the topic, the main question, the kind of article (explainer, tutorial, comparison…), the reader and the scope. Anything the agent assumed is marked `(assumed)`.
-2. **Plan**: sub-questions that cover the basics, how it works, what changed, numbers, alternatives, real cases, misconceptions, and a hands-on example. The budget is about 30 tool calls per researcher. Nothing starts until you approve.
-3. **Research**: researchers run in parallel and collect generously. They read primary sources in full, run code (for a tutorial, every step from start to finish), and write notes where every line has a link, a date and a `[primary]`/`[secondary]` tag.
-4. **Check the notes** with `check_notes.py`. Each failure gets one retry, then at most one extra round fills what an article would miss.
-5. **Verify**: a separate agent re-opens the sources for numbers, dates, versions, quotes and disputed claims. Mismatches get fixed in the notes.
-6. **Build the pack**: `sources.md` lists every source and where it's cited. A compiler then organises everything into `pack.md`: facts, steps, timeline, numbers, trade-offs, cases, misconceptions, quotes, possible angles, gaps and further reading. It contains no article prose.
-7. **Deliver**: the paths and the counts, then it stops. When you ask for the article, it's written your way from the pack. `check_citations.py` then confirms every link in the article came from the research.
+1. **Brief**: the topic, the main question, the use (an article, a course, or teaching in chat), the reader and the scope. Anything the agent assumed is marked `(assumed)`.
+2. **Plan**: sub-questions that always cover how it works, costs and limits, alternatives and when the choice flips, what changed (with dates), and misconceptions; plus basics, real cases, debates and a hands-on example when they apply. It also proposes the model and effort for the sub-agents. The budget is set per sub-question: about 30 tool calls, or about 50 for a hands-on part that runs many steps. Nothing starts until you approve.
+3. **Research**: researchers run in parallel and collect generously. They start from primary sources, search with several wordings, read in full everything they cite, run code (for a tutorial, every step from start to finish), record conflicts between sources, and write notes where every line has a link, a date, the exact version and a `[primary]`/`[secondary]` tag. A claim with no opened source is dropped or marked `[VERIFY: …]`.
+4. **Check the notes** with `check_notes.py`. Each failure gets one retry. Research is done when every sub-question has a primary source or a written open question; at most one extra round fills what is missing.
+5. **Verify**: a separate agent re-opens the sources for numbers, dates, versions, quotes and disputed claims. Mismatches get fixed in the notes; claims the page doesn't support become `[VERIFY: …]` gaps.
+6. **Build the pack**: `sources.md` lists every source and where it's cited. A compiler then organises everything into `pack.md`: facts, concepts in order, steps, timeline, costs and limits, trade-offs, cases, misconceptions, quotes, possible angles and modules, gaps and further reading. It contains no article or course prose.
+7. **Deliver**: the paths and the counts, then it stops. When you ask for the article, the course or a lesson, it's built your way from the pack. `check_citations.py` then confirms every link in the article came from the research.
 
 Everything is saved in `researches/<slug>/`. If a session stops halfway, ask again and it resumes: parts that already pass the checks are skipped.
 

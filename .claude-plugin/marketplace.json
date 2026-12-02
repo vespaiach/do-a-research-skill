@@ -1,6 +1,6 @@
 {
   "name": "do-a-research-skill",
-  "description": "The do-a-research skill: verified research packs to write articles from",
+  "description": "The do-a-research skill: verified research packs for articles, courses and teaching",
   "owner": {
     "name": "vespaiach",
     "url": "https://github.com/vespaiach"
@@ -9,7 +9,7 @@
     {
       "name": "do-a-research",
       "source": "./",
-      "description": "Research a topic greedily from primary sources with parallel researchers and build a verified source pack to write an article from. It collects; you write."
+      "description": "Research a topic wide and deep from primary sources with parallel researchers and build a verified source pack for an article, a course, or teaching in chat. It collects; you write."
     }
   ]
 }
